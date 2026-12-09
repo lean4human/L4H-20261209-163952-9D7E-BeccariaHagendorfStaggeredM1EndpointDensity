@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider the open supersymmetric $M_1$ fermion chain of length $N=3n$ with staggering II. For every integer $n\\ge 1$, every nonzero real $y$, and every nonzero state $\\psi$ satisfying $H(y)\\psi=0$, is it true that",
+      "id": "finite-zero-energy-state",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ y : ℝ, y ≠ 0 →\n    ∀ ψ : M1Endpoint.Space (3 * n), ψ ≠ 0 →\n      M1Endpoint.H (3 * n) (M1Endpoint.stagII y) ψ = 0 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Hilbert space has an orthonormal basis of occupation words on sites $1,\\dots,N$ with no adjacent occupied sites. Sites $0$ and $N+1$ are fixed empty, so $P_0=P_{N+1}=1$. For staggering II the couplings are",
+      "id": "open-admissible-basis",
+      "lean_fragment": "/-- An occupation word is admissible when no consecutive sites are both occupied. -/\ndef M1Endpoint.admissible : (N : ℕ) → (Fin N → Bool) → Prop\n  | 0, _ => True\n  | 1, _ => True\n  | N + 2, s => (¬ (s 0 ∧ s 1)) ∧ M1Endpoint.admissible (N + 1) (Fin.tail s)\n\ninstance M1Endpoint.decAdmissible : (N : ℕ) → (s : Fin N → Bool) →\n    Decidable (M1Endpoint.admissible N s)\n  | 0, _ => .isTrue trivial\n  | 1, _ => .isTrue trivial\n  | N + 2, s =>\n    have : Decidable (M1Endpoint.admissible (N + 1) (Fin.tail s)) :=\n      M1Endpoint.decAdmissible (N + 1) (Fin.tail s)\n    inferInstanceAs (Decidable ((¬ (s 0 ∧ s 1)) ∧ M1Endpoint.admissible (N + 1) (Fin.tail s)))\n\nabbrev M1Endpoint.Config (N : ℕ) := {s : Fin N → Bool // M1Endpoint.admissible N s}\n\nabbrev M1Endpoint.Space (N : ℕ) := EuclideanSpace ℂ (M1Endpoint.Config N)\n\nabbrev M1Endpoint.Operator (N : ℕ) := Matrix (M1Endpoint.Config N) (M1Endpoint.Config N) ℂ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\lambda_{3p-2}=\\lambda_{3p-1}=y,\\qquad \\lambda_{3p}=1,\\qquad 1\\le p\\le n\n$$",
+      "id": "staggering-ii",
+      "lean_fragment": "def M1Endpoint.periodThree (a b c : ℝ) (j : ℕ) : ℝ :=\n  if j % 3 = 1 then a else if j % 3 = 2 then b else c\n\ndef M1Endpoint.stagII (y : ℝ) : ℕ → ℝ := M1Endpoint.periodThree y y 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The annihilator $c_j$ erases an occupied site $j$ with sign $(-1)^{m_j}$, where $m_j$ counts occupied sites strictly to the left of $j$, and gives zero when $j$ is empty. Define the number operator, the empty-site projector and the dressed annihilator by\n\n$$\n\\hat n_j=c_j^\\dagger c_j,\\qquad P_j=1-\\hat n_j,\\qquad d_j=P_{j-1}c_jP_{j+1}\n$$",
+      "id": "annihilation-number-dressing",
+      "lean_fragment": "def M1Endpoint.prefixCount {N : ℕ} (s : Fin N → Bool) (i : Fin N) : ℕ :=\n  (Finset.univ.filter fun k : Fin N => k < i ∧ s k = true).card\n\n/-- Annihilation in the occupation basis, with the Jordan–Wigner sign. -/\nnoncomputable def M1Endpoint.annihilationAt {N : ℕ} (i : Fin N) : M1Endpoint.Operator N :=\n  fun s t =>\n    if t.val i = true ∧ s.val = Function.update t.val i false\n    then (-1 : ℂ) ^ M1Endpoint.prefixCount t.val i else 0\n\nnoncomputable def M1Endpoint.c {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  if h : 0 < j ∧ j ≤ N then M1Endpoint.annihilationAt ⟨j - 1, by omega⟩ else 0\n\nnoncomputable def M1Endpoint.number {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  Matrix.diagonal fun s => if M1Endpoint.occupied s.val j then 1 else 0\n\nnoncomputable def M1Endpoint.P {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  1 - M1Endpoint.number j\n\nnoncomputable def M1Endpoint.d {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  M1Endpoint.P (j - 1) * M1Endpoint.c j * M1Endpoint.P (j + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The supercharge and Hamiltonian are\n\n$$\nQ(y)=\\sum_{j=1}^{N}\\lambda_j d_j,\\qquad H(y)=Q(y)Q(y)^\\dagger+Q(y)^\\dagger Q(y)\n$$",
+      "id": "supercharge-hamiltonian",
+      "lean_fragment": "noncomputable def M1Endpoint.Qmat (N : ℕ) (coupling : ℕ → ℝ) : M1Endpoint.Operator N :=\n  ∑ j ∈ Finset.range N, (coupling (j + 1) : ℂ) • M1Endpoint.d (j + 1)\n\nnoncomputable def M1Endpoint.Q (N : ℕ) (coupling : ℕ → ℝ) :=\n  Matrix.toEuclideanLin (M1Endpoint.Qmat N coupling)\n\nnoncomputable def M1Endpoint.H (N : ℕ) (coupling : ℕ → ℝ) :\n    M1Endpoint.Space N →ₗ[ℂ] M1Endpoint.Space N :=\n  M1Endpoint.Q N coupling * (M1Endpoint.Q N coupling).adjoint +\n    (M1Endpoint.Q N coupling).adjoint * M1Endpoint.Q N coupling",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $\\dagger$ is the Hilbert-space adjoint. For $\\psi\\ne 0$ the normalized occupation probability is\n\n$$\n\\rho_{\\psi}^{(j)}(y)=\\frac{\\langle\\psi,\\hat n_j\\psi\\rangle}{\\langle\\psi,\\psi\\rangle}\n$$",
+      "id": "normalized-occupation",
+      "lean_fragment": "noncomputable def M1Endpoint.density {N : ℕ} (j : ℕ) (ψ : M1Endpoint.Space N) : ℂ :=\n  inner ℂ ψ (Matrix.toEuclideanLin (M1Endpoint.number j) ψ) / inner ℂ ψ ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\rho_{\\psi}^{(N)}(y)=y^{-2}\\rho_{\\psi}^{(1)}(y)\n$$",
+      "id": "finite-endpoint-identity",
+      "lean_fragment": "        M1Endpoint.density (3 * n) ψ = (y⁻¹ ^ 2 : ℝ) • M1Endpoint.density 1 ψ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d2fe2b4300181583db38cab8114961fd2aa6ca90",
+  "reading": {
+    "en": {
+      "contribution": "The target specifies the Hilbert space, staggering II and normalized occupation and states the relation for every eligible zero-energy state.",
+      "credit": "Matteo Beccaria and Christian Hagendorf conjectured the identity in Section 3.2.3 of arXiv:1206.4194v2. The pinned TrureTuring declaration gives the later Lean proof.",
+      "motivation": "The conjecture determines the occupancy at one end of the finite open supersymmetric M1 chain from the other.",
+      "statement": "Consider the open supersymmetric $M_1$ fermion chain of length $N=3n$ with staggering II. For every integer $n\\ge 1$, every nonzero real $y$, and every nonzero state $\\psi$ satisfying $H(y)\\psi=0$, is it true that\n\n$$\n\\rho_{\\psi}^{(N)}(y)=y^{-2}\\rho_{\\psi}^{(1)}(y)\n$$\n\nwhere $\\rho_{\\psi}^{(j)}(y)$ is the occupation probability at site $j$ in the state $\\psi$?",
+      "title": "Beccaria–Hagendorf endpoint-density conjecture for the open staggered M1 chain"
+    },
+    "zh": {
+      "contribution": "冻结命题给出开边界、交错方式 II 和归一化占据概率，并对每个满足条件的非零零能态陈述端点等式。",
+      "credit": "Matteo Beccaria 与 Christian Hagendorf 在 arXiv:1206.4194v2 第 3.2.3 节提出猜想。固定提交中的 TrureTuring 声明给出后续 Lean 证明。",
+      "motivation": "该猜想将开边界超对称 M1 链两端的粒子占据概率联系起来，适用于每个指定的有限链长。",
+      "statement": "考虑采用交错方式 II、长度为 $N=3n$ 的开边界超对称 $M_1$ 费米子链。对任意整数 $n\\ge 1$、任意非零实数 $y$ 以及任意满足 $H(y)\\psi=0$ 的非零态 $\\psi$，是否都有\n\n$$\n\\rho_{\\psi}^{(N)}(y)=y^{-2}\\rho_{\\psi}^{(1)}(y)\n$$\n\n其中 $\\rho_{\\psi}^{(j)}(y)$ 表示态 $\\psi$ 在格点 $j$ 的占据概率？",
+      "title": "Beccaria–Hagendorf 开边界交错 M1 链端点密度猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-163952-9D7E-BeccariaHagendorfStaggeredM1EndpointDensity",
+  "review_scope": {
+    "boundary_cases": "Both exterior sites are empty. The minimum length is three and the prefactor equals one when y is plus or minus one.",
+    "correspondence": {
+      "conclusion": "The last-site density equals the first-site density times the inverse square of y at each finite size.",
+      "correspondence": "The coefficients, one-based site indices, occupancy projection, adjoint, normalization and ground-state condition agree with the source.",
+      "definitions": "Section 2.1 gives the open constrained chain, fermion operators and staggering II. Section 3.1.3 gives the normalized density.",
+      "hypotheses": "The chain has length 3n with positive integral n and nonzero real y, and the vector is a nonzero zero-energy state.",
+      "reviewer": "site-review-SPFlAOlElocEgyRXu77c65uJjp2KHuvzdEzxw0CZwzc",
+      "scope": "The finite-size equality occurs in the last-site paragraph. The subsequent thermodynamic limits depend on separate first-site conjectures.",
+      "source_statement": "Beccaria and Hagendorf conjecture the last-site finite-size identity for arbitrary system sizes in Section 3.2.3, page 13."
+    },
+    "dependencies": "The frozen Lean target uses Mathlib finite Euclidean spaces, matrices and Hilbert adjoints. The Lean proof is a separate pinned citation.",
+    "domains": "The size is a positive natural number, the staggering parameter is nonzero real, and the state belongs to a finite complex Euclidean space.",
+    "nonvacuity": "Section 2.1 cites the zero-energy ground-state result for nonzero couplings. The norm of every nonzero vector yields a positive denominator.",
+    "preparer": "site-publication-d2fe2b4300181583db38cab8114961fd2aa6ca90",
+    "reviewer": "site-review-SPFlAOlElocEgyRXu77c65uJjp2KHuvzdEzxw0CZwzc",
+    "source_sha256": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a",
+    "target_digest": "72c9a465cd6b0f9ac392593d28c8757922fabffc3095f19213b8a273d40cfb87"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Matteo Beccaria",
+      "Christian Hagendorf"
+    ],
+    "locator": "§3.2.3, p. 13 (printed and PDF), paragraph beginning “As similar pattern is found by probing if a particle is present on the last site.”",
+    "path": "README.md",
+    "prior_credit": "Beccaria and Hagendorf conjectured the identity after checking chain sizes through $n=8$. The cited fixed TrureTuring Lean declaration D5.S3.Quantum.SpinChains.StaggeredM1EndpointDensity.result proves the finite-size identity for every positive $n$ and nonzero real $y$ on every nonzero zero-energy state of the specified chain.",
+    "revision": "d2fe2b4300181583db38cab8114961fd2aa6ca90",
+    "sha256": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a"
+  },
+  "source_digest": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a",
+  "sources": {
+    "README.md": {
+      "sha256": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix Classical\n\n/-- An occupation word is admissible when no consecutive sites are both occupied. -/\ndef M1Endpoint.admissible : (N : ℕ) → (Fin N → Bool) → Prop\n  | 0, _ => True\n  | 1, _ => True\n  | N + 2, s => (¬ (s 0 ∧ s 1)) ∧ M1Endpoint.admissible (N + 1) (Fin.tail s)\n\ninstance M1Endpoint.decAdmissible : (N : ℕ) → (s : Fin N → Bool) →\n    Decidable (M1Endpoint.admissible N s)\n  | 0, _ => .isTrue trivial\n  | 1, _ => .isTrue trivial\n  | N + 2, s =>\n    have : Decidable (M1Endpoint.admissible (N + 1) (Fin.tail s)) :=\n      M1Endpoint.decAdmissible (N + 1) (Fin.tail s)\n    inferInstanceAs (Decidable ((¬ (s 0 ∧ s 1)) ∧ M1Endpoint.admissible (N + 1) (Fin.tail s)))\n\nabbrev M1Endpoint.Config (N : ℕ) := {s : Fin N → Bool // M1Endpoint.admissible N s}\n\nabbrev M1Endpoint.Space (N : ℕ) := EuclideanSpace ℂ (M1Endpoint.Config N)\n\nabbrev M1Endpoint.Operator (N : ℕ) := Matrix (M1Endpoint.Config N) (M1Endpoint.Config N) ℂ\n\n/-- Sites are numbered from one, with empty sites outside the open chain. -/\ndef M1Endpoint.occupied {N : ℕ} (s : Fin N → Bool) (j : ℕ) : Bool :=\n  if h : 0 < j ∧ j ≤ N then s ⟨j - 1, by omega⟩ else false\n\ndef M1Endpoint.prefixCount {N : ℕ} (s : Fin N → Bool) (i : Fin N) : ℕ :=\n  (Finset.univ.filter fun k : Fin N => k < i ∧ s k = true).card\n\n/-- Annihilation in the occupation basis, with the Jordan–Wigner sign. -/\nnoncomputable def M1Endpoint.annihilationAt {N : ℕ} (i : Fin N) : M1Endpoint.Operator N :=\n  fun s t =>\n    if t.val i = true ∧ s.val = Function.update t.val i false\n    then (-1 : ℂ) ^ M1Endpoint.prefixCount t.val i else 0\n\nnoncomputable def M1Endpoint.c {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  if h : 0 < j ∧ j ≤ N then M1Endpoint.annihilationAt ⟨j - 1, by omega⟩ else 0\n\nnoncomputable def M1Endpoint.number {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  Matrix.diagonal fun s => if M1Endpoint.occupied s.val j then 1 else 0\n\nnoncomputable def M1Endpoint.P {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  1 - M1Endpoint.number j\n\nnoncomputable def M1Endpoint.d {N : ℕ} (j : ℕ) : M1Endpoint.Operator N :=\n  M1Endpoint.P (j - 1) * M1Endpoint.c j * M1Endpoint.P (j + 1)\n\ndef M1Endpoint.periodThree (a b c : ℝ) (j : ℕ) : ℝ :=\n  if j % 3 = 1 then a else if j % 3 = 2 then b else c\n\ndef M1Endpoint.stagII (y : ℝ) : ℕ → ℝ := M1Endpoint.periodThree y y 1\n\nnoncomputable def M1Endpoint.Qmat (N : ℕ) (coupling : ℕ → ℝ) : M1Endpoint.Operator N :=\n  ∑ j ∈ Finset.range N, (coupling (j + 1) : ℂ) • M1Endpoint.d (j + 1)\n\nnoncomputable def M1Endpoint.Q (N : ℕ) (coupling : ℕ → ℝ) :=\n  Matrix.toEuclideanLin (M1Endpoint.Qmat N coupling)\n\nnoncomputable def M1Endpoint.H (N : ℕ) (coupling : ℕ → ℝ) :\n    M1Endpoint.Space N →ₗ[ℂ] M1Endpoint.Space N :=\n  M1Endpoint.Q N coupling * (M1Endpoint.Q N coupling).adjoint +\n    (M1Endpoint.Q N coupling).adjoint * M1Endpoint.Q N coupling\n\nnoncomputable def M1Endpoint.density {N : ℕ} (j : ℕ) (ψ : M1Endpoint.Space N) : ℂ :=\n  inner ℂ ψ (Matrix.toEuclideanLin (M1Endpoint.number j) ψ) / inner ℂ ψ ψ\n\n/-- Beccaria–Hagendorf's endpoint-density conjecture for staggering II. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ y : ℝ, y ≠ 0 →\n    ∀ ψ : M1Endpoint.Space (3 * n), ψ ≠ 0 →\n      M1Endpoint.H (3 * n) (M1Endpoint.stagII y) ψ = 0 →\n        M1Endpoint.density (3 * n) ψ = (y⁻¹ ^ 2 : ℝ) • M1Endpoint.density 1 ψ\n",
+    "state": "preparing",
+    "target_digest": "72c9a465cd6b0f9ac392593d28c8757922fabffc3095f19213b8a273d40cfb87"
+  },
+  "target_id": "proposition"
+}
