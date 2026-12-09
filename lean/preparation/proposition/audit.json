@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The smallest chain has three sites. Negative real couplings are allowed, while zero is singular for the inverse square.",
+      "clause": "finite-zero-energy-state",
+      "conclusion": "The target asks for the stated equality at every included size, coupling and zero-energy state.",
+      "definitions": "The space has an orthonormal occupation basis at length three times n. A zero-energy vector satisfies the equation in Section 2.2.",
+      "dependencies": "The state quantifier uses the admissible Euclidean space and the Hamiltonian of the same finite open chain.",
+      "hypotheses": "The antecedents require nonzero y, a nonzero state and the zero-energy equation with the same state as in the two densities.",
+      "nonvacuity": "Section 2.1 cites the ground-state result for nonzero couplings, and Section 2.2 uses the single solution up to normalization.",
+      "quantifiers": "For every natural n at least one, every nonzero real y and every nonzero complex state in the kernel of the specified Hamiltonian.",
+      "scope_and_credit": "Sections 2.1 and 2.2 define the ground state in the finite-size conjecture of Beccaria and Hagendorf in Section 3.2.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Words of length zero and one have no adjacent pairs. The physical target has length at least three.",
+      "clause": "open-admissible-basis",
+      "conclusion": "The recursion captures the allowed basis and the exterior zero number operators give both exterior projectors equal to identity.",
+      "definitions": "Admissible words index the complex Euclidean space. Occupied uses one-based physical sites and returns false outside the chain.",
+      "dependencies": "The finite subtype uses the admissibility predicate. Target lines 27–46 supply the one-based occupation test and empty boundary projectors.",
+      "hypotheses": "The source uses a finite linear chain with nearest-neighbour exclusion and two inaccessible empty exterior sites.",
+      "nonvacuity": "The empty word gives a basis element for every length. The existence of a nonzero ground state is cited in Section 2.1.",
+      "quantifiers": "Every Boolean word of length N is tested, and the recursion enforces exclusion for each adjacent pair.",
+      "scope_and_credit": "The physical basis and free boundary convention come from Section 2.1, pages 2–3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n equal to one there is a single complete triple, and the last physical site always has coefficient one.",
+      "clause": "staggering-ii",
+      "conclusion": "The values of stagII at each physical site are exactly those given in Equation (2).",
+      "definitions": "The residue classes one, two and zero modulo three select the successive entries of periodThree y y 1.",
+      "dependencies": "Qmat evaluates the coupling at j plus one for every j in the zero-based finite range.",
+      "hypotheses": "The target uses staggering II with N equal to three times n and real y different from zero.",
+      "nonvacuity": "Each included size has an active triple and nonzero y makes all the physical coefficients nonzero.",
+      "quantifiers": "For each p from one through n the corresponding ordered triple has real coefficients y, y and one.",
+      "scope_and_credit": "The repeated coupling pattern is Equation (2) in Section 2.1, pages 3–4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Annihilation gives zero at an empty site. A neighbour outside either endpoint contributes the identity projector.",
+      "clause": "annihilation-number-dressing",
+      "conclusion": "The erasure map is injective on words occupied at j and has unit-modulus coefficients. Its adjoint product is the occupation diagonal used in P and d.",
+      "definitions": "Annihilation erases an occupied site with the parity of the strictly-left occupation count. Number is the zero-one occupancy diagonal.",
+      "dependencies": "The annihilation matrix uses output rows and input columns. P is the identity minus number and d multiplies the two neighbour projectors around c.",
+      "hypotheses": "Erasing a particle preserves exclusion. The number matrix and the adjoint are taken in the orthonormal basis.",
+      "nonvacuity": "A word occupied at just j realizes a nonzero matrix entry. The empty word realizes the zero case.",
+      "quantifiers": "The operators act on every admissible input basis word at each physical site j.",
+      "scope_and_credit": "The signed occupation basis realizes the fermion operators and dressing of Section 2.1, pages 2–3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero-based index in the sum advances by one before both coupling and operator evaluation, including sites one and N.",
+      "clause": "supercharge-hamiltonian",
+      "conclusion": "The two ordered products give the anticommutator in the paper using the Hilbert adjoint.",
+      "definitions": "Q is obtained from the coupling-weighted matrix, and H sums both ordered products of Q and its Euclidean adjoint.",
+      "dependencies": "Matrix.toEuclideanLin supplies the linear map in the occupation basis and LinearMap.adjoint supplies its Hilbert adjoint.",
+      "hypotheses": "The Hilbert basis is orthonormal and the real staggering coefficients are embedded into the complex matrix field.",
+      "nonvacuity": "Q and H are explicitly defined independently of the state assumptions. The source supplies the ground-state context for nonzero couplings.",
+      "quantifiers": "The supercharge sums over precisely the N physical sites and the Hamiltonian acts on the entire admissible Hilbert space.",
+      "scope_and_credit": "The source defines Q, its adjoint and their anticommutator in Section 2.1, page 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At sites one and N the same normalization applies. Nonzero rescaling multiplies both inner products by the same positive squared modulus.",
+      "clause": "normalized-occupation",
+      "conclusion": "The quotient gives the probability of occupation. The numerator is real and nonnegative because the number matrix is an orthogonal projector.",
+      "definitions": "The numerator is the expectation of the occupancy diagonal and the denominator is the squared Hilbert norm.",
+      "dependencies": "The number matrix and the Euclidean inner product supply the expectation of the same operator written c dagger c in the paper.",
+      "hypotheses": "The target assumes the complex state is nonzero, making the real-valued norm squared positive.",
+      "nonvacuity": "Any nonzero vector has nonzero squared norm, including a representative of the ground-state ray cited in Section 2.1.",
+      "quantifiers": "At each physical site the density is evaluated on the same nonzero state as in the zero-energy hypothesis.",
+      "scope_and_credit": "Section 3.1.3, page 9 introduces the normalized occupancy used for the staggering II relation in Section 3.2.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At either real coupling of unit magnitude the densities coincide. At n equal to one the last site is site three.",
+      "clause": "finite-endpoint-identity",
+      "conclusion": "The density at the last site equals the first-site density multiplied by y to the power minus two.",
+      "definitions": "The comparison uses site N equal to 3n and site one. The coefficient is the square of the real reciprocal of y.",
+      "dependencies": "The finite identity uses the already defined Hamiltonian and density and requires no assumption on the existence of either thermodynamic limit.",
+      "hypotheses": "The model has open boundaries, staggering II and a nonzero coupling parameter y.",
+      "nonvacuity": "The normalized density is well-defined for a nonzero representative of the source zero-energy ray.",
+      "quantifiers": "The equality is universal in positive finite size, nonzero real coupling and nonzero zero-energy vector.",
+      "scope_and_credit": "Beccaria and Hagendorf give the conjecture and checks through eight particles in Section 3.2.3, page 13. The pinned TrureTuring theorem is the later Lean result.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "dac63c9320f6e12414fdad7219f42a7090a07e7bf95a4c87221c47dc87189714",
+  "repository": "lean4human/L4H-20261209-163952-9D7E-BeccariaHagendorfStaggeredM1EndpointDensity",
+  "reviewer_operation": "site-review-SPFlAOlElocEgyRXu77c65uJjp2KHuvzdEzxw0CZwzc",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven clauses cover the finite-chain hypothesis and zero-energy state from Sections 2.1 and 2.2, all defining operators and couplings from Section 2.1, the normalized occupation in Section 3.1.3 and the complete finite endpoint identity in Section 3.2.3. The target retains every positive size and nonzero real coupling. The paper derives the last-site thermodynamic expressions using separate first-site limit conjectures.",
+  "source_digest": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a",
+  "target_id": "proposition"
+}
