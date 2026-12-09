@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-163952-9D7E-BeccariaHagendorfStaggeredM1EndpointDensity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider the open supersymmetric $M_1$ fermion chain of length $N=3n$ with staggering II. For every integer $n\\ge 1$, every nonzero real $y$, and every nonzero state $\\psi$ satisfying $H(y)\\psi=0$, is it true that\n\n$$\n\\rho_{\\psi}^{(N)}(y)=y^{-2}\\rho_{\\psi}^{(1)}(y)\n$$\n\nwhere $\\rho_{\\psi}^{(j)}(y)$ is the occupation probability at site $j$ in the state $\\psi$?",
+          "title": "Beccaria–Hagendorf endpoint-density conjecture for the open staggered M1 chain",
+          "value": "The identity determines the last-site occupation probability from the first-site probability and the coupling $y$ at every finite chain length $N=3n$."
+        },
+        "zh": {
+          "statement": "考虑采用交错方式 II、长度为 $N=3n$ 的开边界超对称 $M_1$ 费米子链。对任意整数 $n\\ge 1$、任意非零实数 $y$ 以及任意满足 $H(y)\\psi=0$ 的非零态 $\\psi$，是否都有\n\n$$\n\\rho_{\\psi}^{(N)}(y)=y^{-2}\\rho_{\\psi}^{(1)}(y)\n$$\n\n其中 $\\rho_{\\psi}^{(j)}(y)$ 表示态 $\\psi$ 在格点 $j$ 的占据概率？",
+          "title": "Beccaria–Hagendorf 开边界交错 M1 链端点密度猜想",
+          "value": "该等式对每个有限链长 $N=3n$ 都由首格点占据概率和耦合参数 $y$ 确定末格点占据概率。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Matteo Beccaria",
+          "Christian Hagendorf"
+        ],
+        "locator": "§3.2.3, p. 13 (printed and PDF), paragraph beginning “As similar pattern is found by probing if a particle is present on the last site.”",
+        "path": "README.md",
+        "prior_credit": "Beccaria and Hagendorf conjectured the identity after checking chain sizes through $n=8$. The cited fixed TrureTuring Lean declaration D5.S3.Quantum.SpinChains.StaggeredM1EndpointDensity.result proves the finite-size identity for every positive $n$ and nonzero real $y$ on every nonzero zero-energy state of the specified chain.",
+        "revision": "d2fe2b4300181583db38cab8114961fd2aa6ca90",
+        "sha256": "a4eacca11648b31c1e47e6c451ee6db55c1a001aebae41b7c3806ac10934a10a"
+      },
+      "state": "preparing",
+      "target_digest": "72c9a465cd6b0f9ac392593d28c8757922fabffc3095f19213b8a273d40cfb87"
+    }
+  }
 }
